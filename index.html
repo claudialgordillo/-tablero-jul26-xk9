@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Tablero Julio 2026 — ARNI</title>
+<style>
+:root{
+  --bg:#E9ECE7;--panel:#fff;--ink:#16211D;--muted:#5C685F;--faint:#8A9389;
+  --pri:#0F4D45;--pri-s:#D9E7E2;--gold:#A9781B;--gold-s:#F0E5CC;
+  --red:#B23A2E;--red-s:#F3DED9;--done:#1E7A5E;--done-s:#D6EDE2;
+  --line:#D6DBD4;--line-s:#E6E9E3;--radius:14px;
+  --sh:0 1px 2px rgba(20,40,30,.04),0 6px 20px rgba(20,40,30,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 80px}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+button{cursor:pointer;font-family:Inter,sans-serif}
+
+/* HEADER */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--pri)}
+.title{font-size:clamp(28px,5vw,42px);font-weight:700;line-height:1.02;margin-top:5px}
+.title span{color:var(--faint)}
+.sub-title{font-size:13px;color:var(--muted);margin-top:7px}
+.clock{font-size:13px;color:var(--muted);text-align:right;line-height:1.6}
+.clock b{color:var(--ink);font-weight:600;display:block}
+
+/* BANNER */
+.banner{display:flex;align-items:center;gap:14px;background:var(--red-s);border:1px solid #E8C9C3;border-radius:var(--radius);padding:13px 18px;margin-bottom:22px}
+.bdot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 0 4px rgba(178,58,46,.15)}
+.banner .btext{font-size:14px;color:#7a342b;flex:1}
+.banner b{color:var(--red)}
+
+/* TABS */
+nav.tabs{display:flex;gap:3px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:22px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:0;background:none;white-space:nowrap;font-size:14px;font-weight:500;color:var(--muted);padding:10px 14px;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--pri);border-color:var(--pri);font-weight:600}
+.tab:focus-visible{outline:2px solid var(--pri);outline-offset:2px;border-radius:6px}
+
+/* PANELS */
+.panel{display:none;animation:rise .3s ease both}
+.panel.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* CARDS & UTILS */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh)}
+.pad{padding:20px 22px}
+.sec{font-size:19px;font-weight:600;margin-bottom:3px}
+.desc{font-size:14px;color:var(--muted);margin-bottom:14px;max-width:72ch}
+.grid{display:grid;gap:14px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.b-red{background:var(--red-s);color:var(--red)}
+.b-grn{background:var(--pri-s);color:var(--pri)}
+.b-gold{background:var(--gold-s);color:var(--gold)}
+.b-done{background:var(--done-s);color:var(--done)}
+.b-grey{background:var(--line-s);color:var(--muted)}
+
+/* EDITABLE inline */
+[contenteditable]{outline:none;border-radius:5px;transition:background .15s}
+[contenteditable]:hover{background:rgba(15,77,69,.05)}
+[contenteditable]:focus{background:rgba(15,77,69,.09);box-shadow:0 0 0 2px var(--pri)}
+.edit-hint{font-size:11px;color:var(--faint);display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.edit-hint::before{content:"✏️";font-size:13px}
+
+/* PRIORITIES */
+ol.prio{list-style:none;counter-reset:p;display:grid;gap:9px}
+ol.prio li{counter-increment:p;display:flex;gap:13px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+ol.prio li::before{content:counter(p);font-family:"Bricolage Grotesque";font-weight:700;font-size:17px;color:var(--pri);background:var(--pri-s);width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none}
+.prio-name{font-weight:600;font-size:15px}
+.prio-why{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+
+/* MATRIX */
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.quad{border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.quad h4{font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:8px;font-weight:600}
+.quad p{font-size:13px;color:var(--muted)}
+.q1{background:var(--red-s);border-color:#E8C9C3}
+.q2{background:var(--pri-s);border-color:#C3DAD3}
+.q3{background:var(--gold-s);border-color:#E6D7B3}
+.q4{background:#EDEEEB}
+
+/* DAY SCHEDULE */
+.daystack{display:grid;gap:6px;margin-bottom:24px}
+.slot{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;padding:9px 14px;border-radius:10px;font-size:14px}
+.slot .t{font-weight:600;font-size:13px;color:var(--pri)}
+.slot.protect{background:var(--pri-s);border:1px solid #C3DAD3}
+.slot.work{background:var(--panel);border:1px solid var(--line-s)}
+.slot.meal{background:var(--gold-s);border:1px solid #E6D7B3}
+.slot.close{background:#F2F4F0;border:1px solid var(--line)}
+.slot.free{background:var(--done-s);border:1px solid #B5D9C8}
+.slot .tag{font-size:11px;color:var(--faint);margin-left:8px}
+
+/* WEEK TABLE */
+table.week{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);border-radius:12px;overflow:hidden;margin-top:6px}
+table.week th,table.week td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line-s);vertical-align:top}
+table.week th{background:#F4F6F2;font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+table.week td:first-child,table.week th:first-child{font-weight:600;color:var(--pri);width:66px}
+.ia{color:var(--gold);font-weight:600}
+.hot{color:var(--red);font-weight:600}
+
+/* EVENTS */
+.events{display:grid;gap:7px;margin-top:6px}
+.ev{display:flex;align-items:flex-start;gap:12px;padding:11px 15px;background:var(--panel);border:1px solid var(--line);border-radius:11px;font-size:14px}
+.ev .edate{font-weight:600;color:var(--pri);min-width:90px;font-size:13px;flex:none}
+.ev.warn .edate{color:var(--gold)}
+.ev.urg .edate{color:var(--red)}
+.ev .del-btn{margin-left:auto;flex:none;background:none;border:0;color:var(--faint);font-size:16px;border-radius:6px;padding:0 4px;line-height:1}
+.ev .del-btn:hover{color:var(--red);background:var(--red-s)}
+.week-focus{display:grid;gap:7px;margin-top:6px}
+.wf{display:flex;gap:10px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:14px;align-items:flex-start}
+.wf .wlabel{font-weight:600;color:var(--pri);min-width:60px;font-size:13px}
+
+/* ADD EVENT form */
+.add-form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.add-form h4{font-size:14px;font-weight:600;margin-bottom:12px}
+.frow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end}
+label.fl{font-size:12px;font-weight:500;color:var(--muted);display:block;margin-bottom:4px}
+input,select,textarea{width:100%;font-family:Inter;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
+textarea{resize:vertical;min-height:44px}
+.btn-pri{background:var(--pri);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-size:14px;font-weight:600;transition:.15s}
+.btn-pri:hover{background:#0c3f39}
+.btn-ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:9px 14px;font-size:14px;color:var(--muted)}
+.btn-ghost:hover{border-color:var(--pri);color:var(--pri)}
+
+/* PROJECTS */
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+.proj{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;box-shadow:var(--sh);position:relative}
+.proj h3{font-size:16px;font-weight:600;margin-bottom:3px}
+.proj .pobj{font-size:13px;color:var(--muted);margin-bottom:12px}
+.proj dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.proj dt{color:var(--faint);font-weight:500}
+.proj dd{margin:0}
+.proj .del-proj{position:absolute;top:12px;right:12px;background:none;border:0;color:var(--faint);font-size:17px;border-radius:6px;padding:0 5px}
+.proj .del-proj:hover{color:var(--red);background:var(--red-s)}
+
+/* BOARD */
+table.board{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
+table.board th,table.board td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-s);vertical-align:top}
+table.board th{background:#F4F6F2;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+table.board tr:last-child td{border-bottom:0}
+
+/* HABITS */
+.hwrap{overflow-x:auto}
+table.habits{border-collapse:collapse;font-size:13px;width:100%;min-width:500px;background:var(--panel);border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
+table.habits th,table.habits td{padding:9px 7px;text-align:center;border-bottom:1px solid var(--line-s)}
+table.habits th:first-child,table.habits td:first-child{text-align:left;padding-left:16px;min-width:155px;font-weight:500}
+table.habits thead th{background:#F4F6F2;font-size:12px;color:var(--muted);font-weight:600}
+table.habits thead th.today-col{background:var(--gold-s);color:var(--gold)}
+.chk{width:26px;height:26px;border-radius:7px;border:1.5px solid var(--line);background:#fff;display:inline-grid;place-items:center;transition:.12s;padding:0;appearance:none}
+.chk:hover{border-color:var(--pri)}
+.chk[aria-pressed="true"]{background:var(--done);border-color:var(--done)}
+.chk[aria-pressed="true"]::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(42deg) translateY(-1px);display:block}
+.chk:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.weekly-commits{display:grid;gap:7px;margin-top:18px}
+.wrow{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:14px}
+.wrow .grow{flex:1}
+.wrow small{color:var(--faint)}
+
+/* IDEAS */
+.idea-form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;display:grid;gap:10px}
+.idea-form .irow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ideas-list{display:grid;gap:10px}
+.idea-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative}
+.idea-card h4{font-size:15px;font-weight:600;margin-bottom:4px;padding-right:28px}
+.idea-card .idesc{font-size:13px;color:var(--muted);margin-bottom:9px}
+.idea-card .meta{display:flex;flex-wrap:wrap;gap:5px}
+.idea-card .xi{position:absolute;top:11px;right:11px;background:none;border:0;color:var(--faint);font-size:17px;border-radius:6px;padding:1px 5px;line-height:1}
+.idea-card .xi:hover{color:var(--red);background:var(--red-s)}
+.empty{text-align:center;color:var(--faint);font-size:14px;padding:28px 16px;border:1px dashed var(--line);border-radius:12px}
+.save-note{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:7px;margin-top:16px}
+.save-note::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--done);flex:none}
+
+@media(max-width:580px){
+  .matrix{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .idea-form .irow{grid-template-columns:1fr}
+  .slot{grid-template-columns:82px 1fr}
+}
+</style>
+
+<div class="wrap">
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <div class="eyebrow">Sistema de planificación · Chief of Staff</div>
+      <h1 class="title">Julio <span>2026</span></h1>
+      <p class="sub-title">ARNI Consulting Group — consolidar ritmo, proteger lo importante de lo urgente, blindar rutinas de desarrollo.</p>
+    </div>
+    <div class="clock" id="clock">Cargando…</div>
+  </header>
+
+  <div class="banner">
+    <span class="bdot"></span>
+    <div class="btext">Entregable urgente: <b>Propuesta del agente de IA — vence el viernes.</b> Toda la Semana 1 se subordina a esto.</div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true"  data-p="resumen">Resumen</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="calendario">Calendario</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="proyectos">Proyectos</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="seguimiento">Seguimiento</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="habitos">Hábitos</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="ideas">Banco de ideas</button>
+  </nav>
+
+  <!-- ── RESUMEN ─────────────────────────────── -->
+  <section class="panel active" id="resumen" role="tabpanel">
+    <div class="card pad" style="margin-bottom:18px">
+      <h2 class="sec">Resumen ejecutivo</h2>
+      <div class="edit-hint">Haz clic en cualquier texto para editarlo directamente.</div>
+      <p class="desc" contenteditable="true">Julio es un mes de <strong>consolidación de ritmo</strong>, no de heroicidades. El reto no es falta de trabajo, sino proteger lo importante de lo urgente y blindar las rutinas (inglés, IA, ejercicio) para que no sean lo primero que se cae cuando Momentum apriete. Hay una sola cosa verdaderamente urgente: la propuesta del agente de IA. Y una ventaja estructural clave: la propuesta, el hito de Momentum y la formación en IA apuntan al mismo objetivo — son la misma pieza vista desde tres ángulos. <strong>Julio se gana en las mañanas.</strong></p>
+    </div>
+
+    <h2 class="sec" style="margin-bottom:4px">Las 5 prioridades del mes</h2>
+    <div class="edit-hint">Edita prioridades o agrega nuevas abajo.</div>
+    <ol class="prio" id="prioList"></ol>
+    <button class="btn-ghost" id="addPrioBtn" style="margin-top:12px;font-size:13px">+ Agregar prioridad</button>
+
+    <h2 class="sec" style="margin-top:22px;margin-bottom:12px">Matriz de priorización</h2>
+    <div class="matrix">
+      <div class="quad q1"><h4><span class="badge b-red">Hacer ya</span> Urgente + Importante</h4><p contenteditable="true">Propuesta del agente de IA (vence el viernes).</p></div>
+      <div class="quad q2"><h4><span class="badge b-grn">Aquí vives</span> Importante + No urgente</h4><p contenteditable="true">Momentum, portafolio, inglés, IA, ejercicio, networking. Agendar y proteger.</p></div>
+      <div class="quad q3"><h4><span class="badge b-gold">Agrupar</span> Urgente + Poco importante</h4><p contenteditable="true">Correos y admin. En bloques, nunca en las mañanas.</p></div>
+      <div class="quad q4"><h4><span class="badge b-grey">Eliminar</span> Ni urgente ni importante</h4><p contenteditable="true">Scroll, reuniones sin agenda, perfeccionar detalles cosméticos.</p></div>
+    </div>
+  </section>
+
+  <!-- ── CALENDARIO ──────────────────────────── -->
+  <section class="panel" id="calendario" role="tabpanel">
+    <h2 class="sec" style="margin-bottom:4px">Estructura diaria fija · Lun–Vie</h2>
+    <div class="edit-hint">Edita cualquier bloque directamente.</div>
+    <div class="daystack">
+      <div class="slot protect"><span class="t">7:00–7:30</span><span contenteditable="true">Meditación</span></div>
+      <div class="slot protect"><span class="t">7:30–8:30</span><span contenteditable="true">Inglés (con Claude) · foco en confianza al hablar</span></div>
+      <div class="slot protect"><span class="t">8:30–9:00</span><span contenteditable="true">Ejercicio 30 min</span></div>
+      <div class="slot work">  <span class="t">9:00–10:00</span><span contenteditable="true">Desayuno + preparación</span></div>
+      <div class="slot work">  <span class="t">10:00–17:00</span><span contenteditable="true">Trabajo ARNI — 7h de trabajo profundo</span></div>
+      <div class="slot meal">  <span class="t">17:00–18:00</span><span contenteditable="true">Comida</span></div>
+      <div class="slot close"> <span class="t">18:00–19:00</span><span contenteditable="true">Cierre del día: admin, LinkedIn, revisión</span></div>
+      <div class="slot free">  <span class="t">19:00 →</span><span contenteditable="true">Familia · descanso · hobbies — protegido</span></div>
+    </div>
+
+    <h2 class="sec" style="margin-bottom:4px">Sem 1 (esta semana) — todo apunta al viernes</h2>
+    <table class="week" style="margin-bottom:22px">
+      <thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>10–17</td>
+          <td contenteditable="true">Agente IA</td>
+          <td contenteditable="true">Agente IA</td>
+          <td contenteditable="true">Agente IA</td>
+          <td contenteditable="true">Agente IA</td>
+          <td contenteditable="true" class="hot">Pulir + ENTREGAR</td>
+        </tr>
+        <tr>
+          <td>18–19</td>
+          <td contenteditable="true">Admin/cierre</td>
+          <td contenteditable="true"><span class="ia">IA 18–19</span></td>
+          <td contenteditable="true"><span class="ia">IA 18–19</span></td>
+          <td contenteditable="true"><span class="ia">IA 18–19</span></td>
+          <td contenteditable="true">LinkedIn + revisión semanal</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec" style="margin-bottom:4px">Plantilla semanal estándar · Sem 2 en adelante</h2>
+    <table class="week" style="margin-bottom:22px">
+      <thead><tr><th></th><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th></tr></thead>
+      <tbody>
+        <tr><td>10–12</td>
+          <td contenteditable="true">Momentum</td><td contenteditable="true">Momentum</td>
+          <td contenteditable="true">Portafolio</td><td contenteditable="true">Momentum</td>
+          <td contenteditable="true">Cierre entregables</td></tr>
+        <tr><td>12–14</td>
+          <td contenteditable="true">Admin</td><td contenteditable="true">Admin</td>
+          <td contenteditable="true">Web ARNI 1h</td><td contenteditable="true">Web ARNI 1h</td>
+          <td contenteditable="true">Admin + planeación</td></tr>
+        <tr><td>14–17</td>
+          <td contenteditable="true">LinkedIn prep</td><td contenteditable="true">Portafolio</td>
+          <td contenteditable="true">Reuniones</td><td contenteditable="true">Negocio</td>
+          <td contenteditable="true">LinkedIn publicar</td></tr>
+        <tr><td>18–19</td>
+          <td contenteditable="true">Momentum seguimiento</td>
+          <td contenteditable="true" class="ia">IA 18–19</td>
+          <td contenteditable="true" class="ia">IA 18–19</td>
+          <td contenteditable="true" class="ia">IA 18–19</td>
+          <td contenteditable="true">Revisión semanal</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec" style="margin-bottom:6px">Eventos con fecha</h2>
+    <div class="edit-hint">Edita los eventos existentes o agrega nuevos.</div>
+    <div class="events" id="eventsList"></div>
+    <div class="add-form" style="margin-top:14px">
+      <h4>+ Agregar evento</h4>
+      <div class="frow">
+        <div><label class="fl">Fecha</label><input type="date" id="ev-date"></div>
+        <div><label class="fl">Hora</label><input type="text" id="ev-time" placeholder="Ej. 17:00–18:00"></div>
+        <div><label class="fl">Tipo</label>
+          <select id="ev-type">
+            <option value="">Normal</option>
+            <option value="warn">Pendiente</option>
+            <option value="urg">Urgente</option>
+          </select>
+        </div>
+      </div>
+      <div><label class="fl" style="margin-top:8px">Descripción</label><input id="ev-desc" type="text" placeholder="Ej. Reunión con Ana"></div>
+      <button class="btn-pri" id="addEvBtn" style="margin-top:10px">Agregar</button>
+    </div>
+
+    <h2 class="sec" style="margin-top:22px;margin-bottom:6px">Foco por semana</h2>
+    <div class="week-focus" id="weekFocus"></div>
+  </section>
+
+  <!-- ── PROYECTOS ───────────────────────────── -->
+  <section class="panel" id="proyectos" role="tabpanel">
+    <h2 class="sec" style="margin-bottom:4px">Fichas de proyecto</h2>
+    <div class="edit-hint">Edita cualquier campo. Usa "+ Agregar proyecto" para nuevos frentes.</div>
+    <div class="proj-grid" id="projGrid"></div>
+    <button class="btn-ghost" id="addProjBtn" style="margin-top:14px">+ Agregar proyecto</button>
+  </section>
+
+  <!-- ── SEGUIMIENTO ─────────────────────────── -->
+  <section class="panel" id="seguimiento" role="tabpanel">
+    <h2 class="sec" style="margin-bottom:4px">Tablero de seguimiento</h2>
+    <div class="edit-hint">Edita estado, acción y fecha directamente en cada celda.</div>
+    <table class="board">
+      <thead><tr><th>Área</th><th>Estado</th><th>Próxima acción</th><th>Fecha</th></tr></thead>
+      <tbody id="boardBody"></tbody>
+    </table>
+
+    <h2 class="sec" style="margin-top:24px;margin-bottom:6px">Revisión semanal — 6 preguntas</h2>
+    <p class="desc">Respóndelas cada viernes. Yo te las hago en el chat y actualizamos el tablero.</p>
+    <div class="events">
+      <div class="ev"><div>¿Qué logré? &nbsp;·&nbsp; ¿Qué quedó pendiente? &nbsp;·&nbsp; ¿Qué aprendí? &nbsp;·&nbsp; ¿Qué debo ajustar? &nbsp;·&nbsp; ¿Qué debería eliminar? &nbsp;·&nbsp; ¿Qué priorizo la próxima semana?</div></div>
+    </div>
+
+    <h2 class="sec" style="margin-top:24px;margin-bottom:6px">Riesgos y alertas</h2>
+    <div class="grid" id="risksList">
+      <div class="card pad" contenteditable="true" style="font-size:14px;color:var(--muted)"><b style="color:var(--red)">⚠ Mañana sobrecargada:</b> Si una mañana falla, no la "recuperes" toda. Protege al menos meditación + ejercicio. La consistencia gana.</div>
+      <div class="card pad" contenteditable="true" style="font-size:14px;color:var(--muted)"><b style="color:var(--gold)">⚠ Momentum invadiendo mañanas:</b> Las urgencias de cliente comen el trabajo profundo. Regla: reuniones de Momentum por la tarde, salvo emergencia real.</div>
+      <div class="card pad" contenteditable="true" style="font-size:14px;color:var(--muted)"><b style="color:var(--gold)">⚠ Trabajo en domingo:</b> Ocasional ≠ hábito. Si aparece dos domingos seguidos, es señal de sobrecarga entre semana, no de falta de tiempo.</div>
+      <div class="card pad" contenteditable="true" style="font-size:14px;color:var(--muted)"><b style="color:var(--gold)">⚠ Sáb 11 jul — salida con amigos:</b> No programar trabajo nocturno. Mueve la revisión semanal a la mañana del viernes.</div>
+    </div>
+  </section>
+
+  <!-- ── HÁBITOS ─────────────────────────────── -->
+  <section class="panel" id="habitos" role="tabpanel">
+    <h2 class="sec" style="margin-bottom:4px">Hábitos de la semana</h2>
+    <p class="desc" id="weeklabel">Cargando…</p>
+    <div class="hwrap"><table class="habits"><thead id="habitHead"><tr></tr></thead><tbody id="habitBody"></tbody></table></div>
+
+    <h2 class="sec" style="margin-top:22px;margin-bottom:6px">Compromisos semanales</h2>
+    <p class="desc">Cuotas que se cumplen una vez por semana. Marca cuando las completes.</p>
+    <div class="weekly-commits" id="weeklyBody"></div>
+    <div class="save-note">Tus marcas se guardan aunque cierres el tablero.</div>
+  </section>
+
+  <!-- ── BANCO DE IDEAS ─────────────────────── -->
+  <section class="panel" id="ideas" role="tabpanel">
+    <h2 class="sec" style="margin-bottom:4px">Banco de ideas</h2>
+    <p class="desc" style="margin-bottom:14px">Las ideas esperan aquí sin contaminar tus prioridades. Cada una con impacto, esfuerzo y fecha de revisión.</p>
+    <div class="idea-form">
+      <div><label class="fl">Idea</label><input id="i-title" placeholder="Ej. Newsletter mensual de ARNI sobre IA aplicada a consultoría"></div>
+      <div><label class="fl">Descripción / posible impacto</label><textarea id="i-desc" placeholder="¿Qué es y qué podría aportar?"></textarea></div>
+      <div class="irow">
+        <div><label class="fl">Impacto</label><select id="i-impact"><option>Alto</option><option>Medio</option><option>Bajo</option></select></div>
+        <div><label class="fl">Esfuerzo</label><select id="i-effort"><option>Bajo</option><option>Medio</option><option>Alto</option></select></div>
+      </div>
+      <div class="irow">
+        <div><label class="fl">Prioridad</label><select id="i-prio"><option>Por evaluar</option><option>Explorar pronto</option><option>Algún día</option></select></div>
+        <div><label class="fl">Revisar el</label><input id="i-review" type="date"></div>
+      </div>
+      <button class="btn-pri" id="addIdeaBtn" style="justify-self:start">Guardar en el banco</button>
+    </div>
+    <div class="ideas-list" id="ideasList"></div>
+    <div class="save-note">Las ideas se guardan automáticamente.</div>
+  </section>
+</div>
+
+<script>
+(()=>{
+// ── Storage ──────────────────────────────────────────────────────────────
+const mem={};
+async function load(k,def){try{if(window.storage){const r=await window.storage.get(k,false);return r&&r.value!=null?JSON.parse(r.value):def;}}catch(e){}return mem[k]!==undefined?mem[k]:def;}
+async function save(k,v){mem[k]=v;try{if(window.storage){await window.storage.set(k,JSON.stringify(v),false);}}catch(e){}}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  t.setAttribute('aria-selected','true');
+  document.getElementById(t.dataset.p).classList.add('active');
+}));
+
+// ── Clock ─────────────────────────────────────────────────────────────────
+const now=new Date();
+document.getElementById('clock').innerHTML='Hoy<b>'+now.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</b>';
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ce(tag,props={}){const el=document.createElement(tag);Object.assign(el,props);return el;}
+function mondayOf(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(0,0,0,0);return x;}
+const monday=mondayOf(now);
+const weekKey='wk-'+monday.toISOString().slice(0,10);
+const todayIdx=(now.getDay()+6)%7;
+
+// ── DEFAULT DATA ──────────────────────────────────────────────────────────
+const DEFAULT_PRIOS=[
+  {name:'Entregar la propuesta del agente de IA',why:'Único entregable urgente · vence el viernes. Automatiza la búsqueda de prospectos de Momentum.'},
+  {name:'Hacer avanzar Momentum',why:'Hito de julio: poner en marcha el agente y correr las primeras pruebas.'},
+  {name:'Revisar, validar e implementar el portafolio + propuesta de valor',why:'Estructura ya concluida. Ahora es activación, no creación.'},
+  {name:'Instalar el ritmo de desarrollo personal',why:'Inglés diario, IA 3h/sem y ejercicio diario convertidos en hábito antes de fin de mes.'},
+  {name:'Cadencia de posicionamiento',why:'1 post LinkedIn/semana, 2h web/semana y 1 evento de networking en julio.'},
+];
+const DEFAULT_EVENTS=[
+  {date:'2026-06-30',time:'17:00–18:00',desc:'Sesión COMCE: Trazabilidad y Control <span class="badge b-gold" style="margin-left:6px">formación</span>',type:''},
+  {date:'2026-07-04',time:'Todo el día',desc:'Entrega propuesta del agente de IA',type:'urg'},
+  {date:'2026-07-11',time:'',desc:'Salida con amigos · No programar trabajo nocturno',type:'warn'},
+  {date:'',time:'',desc:'Reunión con Ana — flotante, confirmar martes o jueves por la tarde',type:'warn'},
+];
+const DEFAULT_WEEKS=[
+  {label:'Sem 1',focus:'Cerrar propuesta del agente. Arrancar el ritmo matutino.'},
+  {label:'Sem 2',focus:'Lanzar pruebas del agente en Momentum. Revisar el portafolio.'},
+  {label:'Sem 3',focus:'Implementar portafolio. Buscar y agendar el evento de networking.'},
+  {label:'Sem 4',focus:'Asistir a networking. Avanzar oportunidades de negocio.'},
+  {label:'Sem 5',focus:'Cierre de mes, pendientes e informe mensual.'},
+];
+const DEFAULT_PROJS=[
+  {name:'Propuesta — Agente de IA',badge:'b-red',badgelabel:'Máxima',obj:'Automatizar y optimizar la búsqueda y evaluación de prospectos para Momentum.',fields:[['Estado','En curso, sin entregar'],['Próximo paso','Cerrar alcance y documento'],['Fecha límite','Viernes (Sem 1)'],['Tiempo/sem','Mayor parte de la semana'],['Riesgos','Alcance difuso, perfeccionismo'],['Dependencias','Posible input de Ana']]},
+  {name:'Momentum',badge:'b-grn',badgelabel:'Alta',obj:'Identificar, evaluar y seleccionar socios comerciales en México.',fields:[['Estado','Activo, ejecución continua'],['Hito julio','Lanzar el agente y correr primeras pruebas'],['Tiempo/sem','8–10h'],['Riesgos','Depende de terceros; urgencias que invaden mañanas'],['Regla','Reuniones por la tarde, salvo emergencia']]},
+  {name:'Portafolio + propuesta de valor',badge:'b-done',badgelabel:'Estructura lista',obj:'Activar el portafolio de servicios y la propuesta de valor de ARNI.',fields:[['Estado','Estructura concluida'],['Próximo paso','Revisar → validar → implementar'],['Inicio','Sem 2'],['Tiempo/sem','4–5h'],['Dependencias','Visión de Ana sobre dirección de la firma']]},
+  {name:'Marketing & posicionamiento',badge:'b-gold',badgelabel:'Media-alta',obj:'1 post LinkedIn/semana + web 2h/sem.',fields:[['Estado','Recurrente'],['Próximo paso','Definir los 4 temas de LinkedIn del mes de una vez'],['Tiempo/sem','3–4h'],['Riesgo','Lo primero que cae bajo presión; cadencia lo protege']]},
+  {name:'Desarrollo personal',badge:'b-grey',badgelabel:'Track',obj:'Inglés 5h/sem · IA 3h/sem · Ejercicio diario · Networking 1/mes.',fields:[['Inglés','Foco en confianza, no en gramática'],['IA','Estudiar construyendo la propuesta del agente'],['Networking','Buscar evento Sem 1–2, asistir Sem 4'],['Próximo paso','Primera sesión de inglés: mañana 7:30']]},
+];
+const DEFAULT_BOARD=[
+  {area:'Propuesta agente IA',badge:'b-red',status:'Foco total',action:'Construir y entregar',date:'Viernes'},
+  {area:'Momentum',badge:'b-grn',status:'Activo',action:'Lanzar pruebas del agente',date:'Sem 2–3'},
+  {area:'Portafolio + propuesta',badge:'b-done',status:'Estructura lista',action:'Revisar → validar → implementar',date:'Sem 2+'},
+  {area:'LinkedIn',badge:'b-grn',status:'Recurrente',action:'Definir 4 temas del mes',date:'Sem 1'},
+  {area:'Web ARNI',badge:'b-grn',status:'Recurrente',action:'2h mié + jue',date:'Semanal'},
+  {area:'Inglés',badge:'b-gold',status:'Por iniciar',action:'Primera sesión conmigo',date:'Mañana 7:30'},
+  {area:'IA',badge:'b-gold',status:'Por iniciar',action:'Primera sesión',date:'Mar/mié/jue 18:00'},
+  {area:'Ejercicio',badge:'b-gold',status:'Por iniciar',action:'Primer día',date:'Mañana 8:30'},
+  {area:'Networking',badge:'b-grey',status:'Pendiente',action:'Buscar evento de julio',date:'Sem 1–2'},
+  {area:'Reunión Ana',badge:'b-gold',status:'Flotante',action:'Confirmar día/hora',date:'—'},
+];
+
+// ── PRIORITIES ────────────────────────────────────────────────────────────
+let prios=[];
+const prioList=document.getElementById('prioList');
+function renderPrios(){
+  prioList.innerHTML='';
+  prios.forEach((p,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<div style="flex:1">
+      <div class="prio-name" contenteditable="true">${esc(p.name)}</div>
+      <span class="prio-why" contenteditable="true">${esc(p.why)}</span>
+    </div><button style="background:none;border:0;color:var(--faint);font-size:17px;align-self:flex-start;border-radius:6px;padding:1px 5px" class="delprio">×</button>`;
+    li.querySelector('.prio-name').addEventListener('input',()=>{prios[i].name=li.querySelector('.prio-name').textContent;save('prios',prios);});
+    li.querySelector('.prio-why').addEventListener('input',()=>{prios[i].why=li.querySelector('.prio-why').textContent;save('prios',prios);});
+    li.querySelector('.delprio').addEventListener('click',()=>{prios.splice(i,1);save('prios',prios);renderPrios();});
+    prioList.appendChild(li);
+  });
+}
+document.getElementById('addPrioBtn').addEventListener('click',()=>{
+  prios.push({name:'Nueva prioridad',why:'Descripción del impacto esperado'});
+  save('prios',prios);renderPrios();
+  setTimeout(()=>prioList.lastChild.querySelector('.prio-name').focus(),50);
+});
+(async()=>{prios=await load('prios',DEFAULT_PRIOS);renderPrios();})();
+
+// ── EVENTS ────────────────────────────────────────────────────────────────
+let events=[];
+const eventsList=document.getElementById('eventsList');
+function formatDate(d){if(!d)return 'Por def.';const[y,m,day]=d.split('-');const dt=new Date(y,m-1,day);return dt.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});}
+function renderEvents(){
+  eventsList.innerHTML='';
+  events.forEach((ev,i)=>{
+    const div=ce('div',{className:'ev '+(ev.type||'')});
+    div.innerHTML=`<span class="edate" contenteditable="true">${formatDate(ev.date)}${ev.time?' · '+ev.time:''}</span>
+    <span contenteditable="true" style="flex:1">${ev.desc}</span>
+    <button class="del-btn" title="Eliminar">×</button>`;
+    div.querySelector('span').addEventListener('input',()=>{events[i].date='';events[i].time=div.querySelector('span').textContent;save('events',events);});
+    div.querySelectorAll('[contenteditable]')[1].addEventListener('input',()=>{events[i].desc=div.querySelectorAll('[contenteditable]')[1].innerHTML;save('events',events);});
+    div.querySelector('.del-btn').addEventListener('click',()=>{events.splice(i,1);save('events',events);renderEvents();});
+    eventsList.appendChild(div);
+  });
+}
+document.getElementById('addEvBtn').addEventListener('click',()=>{
+  const date=document.getElementById('ev-date').value;
+  const time=document.getElementById('ev-time').value;
+  const desc=document.getElementById('ev-desc').value.trim();
+  if(!desc)return;
+  events.push({date,time,desc,type:document.getElementById('ev-type').value});
+  save('events',events);renderEvents();
+  ['ev-date','ev-time','ev-desc'].forEach(id=>document.getElementById(id).value='');
+});
+(async()=>{events=await load('events',DEFAULT_EVENTS);renderEvents();})();
+
+// ── WEEK FOCUS ────────────────────────────────────────────────────────────
+const wf=document.getElementById('weekFocus');
+DEFAULT_WEEKS.forEach(w=>{
+  const d=ce('div',{className:'wf'});
+  d.innerHTML=`<span class="wlabel">${w.label}</span><span contenteditable="true" style="flex:1">${w.focus}</span>`;
+  wf.appendChild(d);
+});
+
+// ── PROJECTS ──────────────────────────────────────────────────────────────
+let projs=[];
+const projGrid=document.getElementById('projGrid');
+function renderProjs(){
+  projGrid.innerHTML='';
+  projs.forEach((p,pi)=>{
+    const div=ce('div',{className:'proj'});
+    let dlHtml='';
+    p.fields.forEach(([k,v],fi)=>{
+      dlHtml+=`<dt contenteditable="true" data-fi="${fi}" data-type="k">${esc(k)}</dt><dd contenteditable="true" data-fi="${fi}" data-type="v">${esc(v)}</dd>`;
+    });
+    div.innerHTML=`<button class="del-proj" title="Eliminar proyecto">×</button>
+      <h3><span contenteditable="true" class="pname">${esc(p.name)}</span> <span class="badge ${p.badge}">${esc(p.badgelabel)}</span></h3>
+      <p class="pobj" contenteditable="true">${esc(p.obj)}</p>
+      <dl>${dlHtml}</dl>
+      <button class="btn-ghost" style="margin-top:10px;font-size:12px" data-addfield="${pi}">+ Agregar campo</button>`;
+    div.querySelector('.del-proj').addEventListener('click',()=>{projs.splice(pi,1);save('projs',projs);renderProjs();});
+    div.querySelector('.pname').addEventListener('input',()=>{projs[pi].name=div.querySelector('.pname').textContent;save('projs',projs);});
+    div.querySelector('.pobj').addEventListener('input',()=>{projs[pi].obj=div.querySelector('.pobj').textContent;save('projs',projs);});
+    div.querySelectorAll('[data-type]').forEach(el=>{
+      el.addEventListener('input',()=>{
+        const fi=+el.dataset.fi;
+        if(el.dataset.type==='k') projs[pi].fields[fi][0]=el.textContent;
+        else projs[pi].fields[fi][1]=el.textContent;
+        save('projs',projs);
+      });
+    });
+    div.querySelector('[data-addfield]').addEventListener('click',()=>{
+      projs[pi].fields.push(['Campo','Valor']);save('projs',projs);renderProjs();
+    });
+    projGrid.appendChild(div);
+  });
+}
+document.getElementById('addProjBtn').addEventListener('click',()=>{
+  projs.push({name:'Nuevo proyecto',badge:'b-grey',badgelabel:'Por definir',obj:'Objetivo del proyecto',fields:[['Estado','Por iniciar'],['Próximo paso','—'],['Fecha límite','—']]});
+  save('projs',projs);renderProjs();
+});
+(async()=>{projs=await load('projs',DEFAULT_PROJS);renderProjs();})();
+
+// ── BOARD ─────────────────────────────────────────────────────────────────
+(async()=>{
+  const board=await load('board',DEFAULT_BOARD);
+  const tbody=document.getElementById('boardBody');
+  board.forEach((row,ri)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td contenteditable="true">${esc(row.area)}</td>
+      <td><span class="badge ${row.badge}" contenteditable="true">${esc(row.status)}</span></td>
+      <td contenteditable="true">${esc(row.action)}</td>
+      <td contenteditable="true">${esc(row.date)}</td>`;
+    tr.querySelectorAll('[contenteditable]').forEach(td=>td.addEventListener('input',()=>save('board',Array.from(tbody.querySelectorAll('tr')).map(r=>{const c=[...r.querySelectorAll('td')];return{area:c[0].textContent,badge:row.badge,status:c[1].textContent,action:c[2].textContent,date:c[3].textContent};}))));
+    tbody.appendChild(tr);
+  });
+})();
+
+// ── HABITS ────────────────────────────────────────────────────────────────
+const DAYS=['L','M','X','J','V','S','D'];
+const DAILY=['Despertar 7:00','Meditación 30 min','Inglés 1h','Ejercicio 30 min'];
+const WEEKLY_C=['Post de LinkedIn · 1 publicación','Web ARNI · 2 horas','Formación IA · 3 horas (Mar/Mié/Jue)','Networking · 1 evento (meta mensual)','Revisión semanal · viernes'];
+const monday_fmt=monday.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+const sun=new Date(monday);sun.setDate(monday.getDate()+6);
+document.getElementById('weeklabel').textContent='Semana del '+monday_fmt+' al '+sun.toLocaleDateString('es-MX',{day:'numeric',month:'short'})+'. Marca cada día — se guarda solo.';
+(async()=>{
+  const hs=await load(weekKey+'-habits',{});
+  const head=document.querySelector('#habitHead tr');
+  head.appendChild(ce('th',{textContent:'Hábito'}));
+  DAYS.forEach((d,i)=>{const th=ce('th',{textContent:d});if(i===todayIdx)th.className='today-col';head.appendChild(th);});
+  const tbody=document.getElementById('habitBody');
+  DAILY.forEach((h,hi)=>{
+    const tr=ce('tr');
+    const td0=ce('td',{textContent:h});tr.appendChild(td0);
+    DAYS.forEach((_,di)=>{
+      const td=ce('td');
+      const b=ce('button',{className:'chk',type:'button'});
+      b.setAttribute('aria-label',h+' '+DAYS[di]);
+      const k=hi+'-'+di;
+      b.setAttribute('aria-pressed',hs[k]?'true':'false');
+      b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',on?'false':'true');hs[k]=!on;save(weekKey+'-habits',hs);});
+      td.appendChild(b);tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  // Weekly commits
+  const ws=await load(weekKey+'-weekly',{});
+  const wb=document.getElementById('weeklyBody');
+  WEEKLY_C.forEach((w,i)=>{
+    const [label,sub]=(w+'·').split('·');
+    const row=ce('div',{className:'wrow'});
+    const b=ce('button',{className:'chk',type:'button'});
+    b.setAttribute('aria-label',w);b.setAttribute('aria-pressed',ws[i]?'true':'false');
+    b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',on?'false':'true');ws[i]=!on;save(weekKey+'-weekly',ws);});
+    const txt=ce('div',{className:'grow'});txt.innerHTML=`<b>${label.trim()}</b> <small>${sub?sub.trim():''}</small>`;
+    row.appendChild(b);row.appendChild(txt);wb.appendChild(row);
+  });
+})();
+
+// ── IDEAS ─────────────────────────────────────────────────────────────────
+let ideas=[];
+const ideasList=document.getElementById('ideasList');
+const impBadge=v=>v==='Alto'?'b-grn':v==='Medio'?'b-gold':'b-grey';
+function renderIdeas(){
+  ideasList.innerHTML='';
+  if(!ideas.length){ideasList.innerHTML='<div class="empty">El banco está vacío. Cuando surja una idea, guárdala aquí en lugar de meterla a tus prioridades.</div>';return;}
+  ideas.forEach((it,idx)=>{
+    const d=ce('div',{className:'idea-card'});
+    d.innerHTML=`<button class="xi">×</button>
+      <h4>${esc(it.title)}</h4>
+      ${it.desc?`<p class="idesc">${esc(it.desc)}</p>`:''}
+      <div class="meta">
+        <span class="badge ${impBadge(it.impact)}">Impacto: ${it.impact}</span>
+        <span class="badge b-grey">Esfuerzo: ${it.effort}</span>
+        <span class="badge b-gold">${esc(it.prio)}</span>
+        ${it.review?`<span class="badge b-grey">Revisar: ${it.review}</span>`:''}
+      </div>`;
+    d.querySelector('.xi').addEventListener('click',()=>{ideas.splice(idx,1);save('ideas',ideas);renderIdeas();});
+    ideasList.appendChild(d);
+  });
+}
+document.getElementById('addIdeaBtn').addEventListener('click',()=>{
+  const t=document.getElementById('i-title').value.trim();if(!t){document.getElementById('i-title').focus();return;}
+  ideas.unshift({title:t,desc:document.getElementById('i-desc').value.trim(),impact:document.getElementById('i-impact').value,effort:document.getElementById('i-effort').value,prio:document.getElementById('i-prio').value,review:document.getElementById('i-review').value});
+  save('ideas',ideas);renderIdeas();
+  document.getElementById('i-title').value='';document.getElementById('i-desc').value='';
+});
+(async()=>{ideas=await load('ideas',[]);renderIdeas();})();
+})();
+</script>
